@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator CPM Calculator: what should you pay a creator?</title>
+<meta name="description" content="Price creator and UGC deals by CPM: fair price from median views, gifting cost per 1,000 views, and a campaign tracker.">
+<style>
+:root{
+  --bg:#f6f4f1; --card:#fff; --ink:#1c1a19; --mute:#6b6662; --line:#e4dfd9;
+  --accent:#c2410c; --accent-soft:#fdeee5; --good:#15803d; --good-soft:#e7f5ec; --bad:#b91c1c; --bad-soft:#fdecec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#161413; --card:#201d1b; --ink:#f1ece7; --mute:#a39c95; --line:#35302c;
+    --accent:#fb923c; --accent-soft:#3a2417; --good:#4ade80; --good-soft:#15291c; --bad:#f87171; --bad-soft:#3a1a1a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:40px 20px 64px}
+header{margin-bottom:28px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.lede{color:var(--mute);margin:0;max-width:640px}
+.cur{display:inline-flex;gap:4px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.cur button{border:0;background:none;color:var(--mute);font:inherit;padding:4px 14px;border-radius:999px;cursor:pointer}
+.cur button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.wide{grid-column:1/-1}
+.step{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h2{margin:-8px 0 0;font-size:18px}
+.hint{color:var(--mute);font-size:13px;margin:-6px 0 0}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:64px;font-variant-numeric:tabular-nums}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.result{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:8px 10px}
+.stat span{display:block;font-size:12px;color:var(--mute)}
+.stat b{font-variant-numeric:tabular-nums}
+.verdict{border-radius:8px;padding:10px 12px;font-size:14px}
+.verdict.good{background:var(--good-soft);color:var(--good)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict.mid{background:var(--accent-soft);color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line)}
+td input{padding:6px 8px}
+td.num{text-align:right;white-space:nowrap;padding-right:10px}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1}
+.btn{align-self:flex-start;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px}
+.tag.good{background:var(--good-soft);color:var(--good)} .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.how{color:var(--mute);font-size:14px}
+.how h2{color:var(--ink);margin:0 0 6px}
+.how code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px}
+footer{margin-top:28px;color:var(--mute);font-size:13px}
+footer a{color:inherit}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>What should you pay a creator?</h1>
+  <p class="lede">Price creator and UGC deals the way you'd price ads: by CPM, the cost of 1,000 views. Paste a creator's recent views, set the CPM you're willing to pay, and see a fair price, what a gifting deal really costs, and which creators in a campaign earned their fee.</p>
+  <div class="cur" role="group" aria-label="Currency">
+    <button data-c="£" aria-pressed="true">£</button><button data-c="$" aria-pressed="false">$</button><button data-c="€" aria-pressed="false">€</button>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <div class="step">1 · Fair price</div>
+    <h2>Price a paid video from median views</h2>
+    <p class="hint">Paste views from the creator's last 10 videos. We use the median, so one viral hit doesn't inflate the price.</p>
+    <label>Recent views (comma, space or new line)
+      <textarea id="views">4200, 3800, 5100, 61000, 3900, 4600, 4400, 5200, 3700, 4800</textarea></label>
+    <div class="row">
+      <label>Your target CPM <input id="target" type="number" min="0" step="0.5" value="15"></label>
+      <label>Creator's quote <input id="quote" type="number" min="0" step="1" value="120"></label>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Median views</span><b id="med">—</b></div>
+      <div class="stat"><span>Average views</span><b id="avg">—</b></div>
+      <div class="stat"><span>Videos counted</span><b id="cnt">—</b></div>
+    </div>
+    <div class="result"><span>Fair price per video</span><span class="big" id="fair">—</span></div>
+    <div class="verdict" id="v1"></div>
+  </section>
+
+  <section class="card">
+    <div class="step">2 · Gifting</div>
+    <h2>What a "free" product post really costs</h2>
+    <p class="hint">Gifting isn't free. Add up product, packaging, shipping and any fee, then divide by views.</p>
+    <div class="row">
+      <label>Product cost <input id="g_prod" type="number" min="0" step="0.5" value="18"></label>
+      <label>Shipping & packaging <input id="g_ship" type="number" min="0" step="0.5" value="7"></label>
+    </div>
+    <div class="row">
+      <label>Fee, if any <input id="g_fee" type="number" min="0" step="1" value="0"></label>
+      <label>Views on the post <input id="g_views" type="number" min="0" step="100" value="2500"></label>
+    </div>
+    <label>Chance they actually post, % <input id="g_rate" type="number" min="1" max="100" step="5" value="60"></label>
+    <div class="stats">
+      <div class="stat"><span>Cost per creator</span><b id="g_cost">—</b></div>
+      <div class="stat"><span>CPM if they post</span><b id="g_cpm">—</b></div>
+      <div class="stat"><span>Real CPM incl. no-shows</span><b id="g_real">—</b></div>
+    </div>
+    <div class="verdict" id="v2"></div>
+  </section>
+
+  <section class="card wide">
+    <div class="step">3 · Campaign</div>
+    <h2>Which creators earned their fee?</h2>
+    <p class="hint">Log each creator's total cost (fee + product + shipping) and the views their content got. Compare against what the same views would cost in paid social.</p>
+    <div class="row" style="max-width:420px">
+      <label>Your paid social CPM <input id="paid" type="number" min="0" step="0.5" value="9"></label>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Creator</th><th style="width:130px">Total cost</th><th style="width:130px">Views</th><th style="width:150px;text-align:right">CPM</th><th style="width:30px"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+    <button class="btn" id="add">+ Add creator</button>
+    <div class="stats">
+      <div class="stat"><span>Total spend</span><b id="t_cost">—</b></div>
+      <div class="stat"><span>Total views</span><b id="t_views">—</b></div>
+      <div class="stat"><span>Campaign CPM</span><b id="t_cpm">—</b></div>
+    </div>
+    <div class="verdict" id="v3"></div>
+  </section>
+
+  <section class="card wide how">
+    <h2>The maths</h2>
+    <p><code>CPM = cost ÷ views × 1,000</code>. A £120 video with 4,500 views costs £26.67 per 1,000 views.</p>
+    <p><code>Fair price = median views ÷ 1,000 × target CPM</code>. With a 4,500 median and a £15 target, a fair price is about £68.</p>
+    <p><strong>Why median, not average:</strong> one 61,000-view hit pushes the average to about 10,000 and doubles the "fair" price, but the next video will most likely do 4,000-5,000.</p>
+    <p><strong>What target CPM to use:</strong> start from your own paid social CPM. Creator content can be worth a premium over ads (trust, reusable assets, usage rights), so decide how much premium you'll pay and stick to it. Your own past campaigns are the best benchmark.</p>
+  </section>
+</div>
+
+<footer>Made by <a href="https://www.linkedin.com/in/sofya-sinkina">Sofya Sinkina</a>. Everything runs in your browser; nothing is sent anywhere. <a href="https://github.com/SSSrain/creator-calculator">Source on GitHub</a>.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let C='£';
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const fmtN=x=>isFinite(x)&&x>0?Math.round(x).toLocaleString('en-GB'):'—';
+const fmtM=(x,d=2)=>isFinite(x)&&x>=0?C+x.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const median=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const parseViews=t=>t.split(/[\s,;]+/).map(s=>s.replace(/[^0-9.kKmM]/g,'')).filter(Boolean).map(s=>{
+  const k=/k$/i.test(s),m=/m$/i.test(s);let v=parseFloat(s);if(k)v*=1e3;if(m)v*=1e6;return v}).filter(v=>isFinite(v)&&v>=0);
+function verdict(el,cls,text){el.className='verdict '+cls;el.textContent=text}
+
+function fair(){
+  const v=parseViews($('views').value),med=median(v),avg=v.reduce((a,b)=>a+b,0)/v.length;
+  const t=num('target'),q=num('quote'),price=med/1000*t,eff=q/med*1000;
+  $('med').textContent=fmtN(med);$('avg').textContent=fmtN(avg);$('cnt').textContent=v.length||'—';
+  $('fair').textContent=fmtM(price,0);
+  if(!v.length||!med){verdict($('v1'),'mid','Paste at least one view count.');return}
+  if(!q){verdict($('v1'),'mid',`At a ${fmtM(t,0)} CPM, offer about ${fmtM(price,0)} per video.`);return}
+  const r=q/price;
+  if(r<=1.05) verdict($('v1'),'good',`Their quote of ${fmtM(q,0)} is a ${fmtM(eff)} CPM, at or under your ${fmtM(t,0)} target. Good deal.`);
+  else if(r<=1.5) verdict($('v1'),'mid',`Their quote is a ${fmtM(eff)} CPM, ${Math.round((r-1)*100)}% over target. Counter at ${fmtM(price,0)}, or ask for usage rights or an extra story to close the gap.`);
+  else verdict($('v1'),'bad',`Their quote is a ${fmtM(eff)} CPM, ${r.toFixed(1)}× your target. Probably priced on their best video, not their typical one. Counter at ${fmtM(price,0)} or walk away.`);
+  if(avg>med*1.5&&q) $('v1').textContent+=` (The average, ${fmtN(avg)}, is inflated by an outlier.)`;
+}
+function gift(){
+  const cost=num('g_prod')+num('g_ship')+num('g_fee'),views=num('g_views'),rate=Math.min(Math.max(num('g_rate'),1),100)/100;
+  const cpm=cost/views*1000,real=cpm/rate;
+  $('g_cost').textContent=fmtM(cost);$('g_cpm').textContent=views?fmtM(cpm):'—';$('g_real').textContent=views?fmtM(real):'—';
+  const t=num('target');
+  if(!views){verdict($('v2'),'mid','Add the views the post got (or the creator\'s median).');return}
+  verdict($('v2'),real<=t?'good':'bad',`Each gifted creator costs ${fmtM(cost)}. If only ${Math.round(rate*100)}% post, you really pay ${fmtM(real)} per 1,000 views, ${real<=t?'within':'above'} your ${fmtM(t,0)} target from step 1.`);
+}
+
+const KEY='creator-cpm-rows';
+let rows=JSON.parse(localStorage.getItem(KEY)||'null')||[
+  {n:'Creator A',c:68,v:6200},{n:'Creator B',c:150,v:4100},{n:'Creator C (gifted)',c:25,v:2800},{n:'Creator D',c:90,v:15400}];
+function drawRows(){
+  const tb=$('rows');tb.innerHTML='';
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><input aria-label="Creator name" value="${r.n.replace(/"/g,'&quot;')}"></td>
+      <td><input aria-label="Total cost" type="number" min="0" value="${r.c}"></td>
+      <td><input aria-label="Views" type="number" min="0" value="${r.v}"></td>
+      <td class="num"></td><td><button class="x" aria-label="Remove">×</button></td>`;
+    const [n,c,v]=tr.querySelectorAll('input');
+    n.oninput=()=>{r.n=n.value;save()};c.oninput=()=>{r.c=parseFloat(c.value)||0;camp()};v.oninput=()=>{r.v=parseFloat(v.value)||0;camp()};
+    tr.querySelector('.x').onclick=()=>{rows.splice(i,1);drawRows()};
+    tb.appendChild(tr);
+  });
+  camp();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(rows))}
+function camp(){
+  const p=num('paid');let tc=0,tv=0,best=null,worst=null;
+  [...$('rows').children].forEach((tr,i)=>{
+    const r=rows[i],cpm=r.c/r.v*1000,cell=tr.querySelector('.num');tc+=r.c;tv+=r.v;
+    if(r.v>0){cell.innerHTML=fmtM(cpm)+(p?`<span class="tag ${cpm<=p?'good':'bad'}">${cpm<=p?'beats ads':'over ads'}</span>`:'');
+      if(!best||cpm<best.cpm)best={n:r.n,cpm};if(!worst||cpm>worst.cpm)worst={n:r.n,cpm};}
+    else cell.textContent='—';
+  });
+  const cpm=tc/tv*1000;
+  $('t_cost').textContent=fmtM(tc,0);$('t_views').textContent=fmtN(tv);$('t_cpm').textContent=tv?fmtM(cpm):'—';
+  save();
+  if(!tv){verdict($('v3'),'mid','Add creators and their views.');return}
+  const same=p?tv/1000*p:0;
+  verdict($('v3'),!p||cpm<=p?'good':'bad',
+    `Campaign CPM ${fmtM(cpm)}${p?`; the same ${fmtN(tv)} views in paid social would cost about ${fmtM(same,0)}`:''}. Best value: ${best.n} (${fmtM(best.cpm)}). Most expensive: ${worst.n} (${fmtM(worst.cpm)}). Rebook the cheap ones, renegotiate the rest.`);
+}
+
+document.querySelectorAll('.cur button').forEach(b=>b.onclick=()=>{
+  C=b.dataset.c;document.querySelectorAll('.cur button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+$('add').onclick=()=>{rows.push({n:'Creator '+String.fromCharCode(65+rows.length%26),c:0,v:0});drawRows()};
+['views','target','quote'].forEach(id=>$(id).addEventListener('input',()=>{fair();gift()}));
+['g_prod','g_ship','g_fee','g_views','g_rate'].forEach(id=>$(id).addEventListener('input',gift));
+$('paid').addEventListener('input',camp);
+function all(){fair();gift();camp()}
+drawRows();fair();gift();
+</script>
+</body>
+</html>
